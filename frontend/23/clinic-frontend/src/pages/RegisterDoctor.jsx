@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import { API } from '../lib/api';
 import { User, Stethoscope, Mail, Lock, ArrowLeft, UserPlus, ChevronRight } from 'lucide-react';
 
 export default function RegisterDoctor({ navigate }) {
@@ -14,7 +15,7 @@ export default function RegisterDoctor({ navigate }) {
     setError('');
     setLoading(true);
     try {
-      const response = await axios.post('http://localhost/clinic_project/register_doctor.php', formData);
+      const response = await axios.post(`${API}/register_doctor.php`, formData);
       if (response.data.success) {
         alert('Doktor hesabı oluşturuldu! Giriş yapabilirsiniz.');
         navigate('login-doctor'); 

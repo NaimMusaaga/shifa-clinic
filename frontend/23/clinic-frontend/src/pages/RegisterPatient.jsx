@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import { API } from '../lib/api';
 import { 
   User, Mail, Lock, Phone, ArrowLeft, UserPlus, ChevronRight 
 } from 'lucide-react';
@@ -28,7 +29,7 @@ export default function RegisterPatient({ navigate }) {
 
     try {
       // إرسال البيانات كـ JSON لضمان وصولها بشكل سليم
-      const response = await axios.post('http://localhost/clinic_project/register_patient.php', formData);
+      const response = await axios.post(`${API}/register_patient.php`, formData);
 
       if (response.data.success) {
         alert('Hesap başarıyla oluşturuldu! Giriş yapabilirsiniz.');

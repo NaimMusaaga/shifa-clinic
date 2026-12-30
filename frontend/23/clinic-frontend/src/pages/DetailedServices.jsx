@@ -1,3 +1,6 @@
+import React from 'react';
+import { ShieldPlus } from 'lucide-react';
+
 const DetailedSection = ({ title, desc, img, reverse }) => (
   <div className={`flex flex-col ${reverse ? 'md:flex-row-reverse' : 'md:flex-row'} items-center gap-16 py-16`}>
     <div className="flex-1 text-right">

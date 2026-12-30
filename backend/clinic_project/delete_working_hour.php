@@ -9,24 +9,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
-// اتصال قاعدة البيانات
-$conn = new mysqli("localhost", "root", "", "clinic_db");
-if ($conn->connect_error) {
-    echo json_encode(["success" => false, "message" => "DB connection failed"]);
-    exit;
-}
+include "db.php";
+include "auth.php";
+
+$doctor_id = require_doctor_auth($conn, $_POST['token'] ?? null);
 
 // استقبال البيانات
-$doctor_id = intval($_POST['doctor_id'] ?? 0);
 $day_of_week = $_POST['day_of_week'] ?? '';
 $start_time = $_POST['start_time'] ?? '';
 
-if (!$doctor_id || !$day_of_week || !$start_time) {
+if (!$day_of_week || !$start_time) {
     echo json_encode(["success" => false, "message" => "Eksik veriler"]);
     exit;
 }
 
-// حذف ساعة العمل
+// حذف ساعة العمل (بس لنفس الطبيب صاحب التوكن)
 $stmt = $conn->prepare("DELETE FROM doctor_working_hours WHERE doctor_id = ? AND day_of_week = ? AND start_time = ?");
 $stmt->bind_param("iss", $doctor_id, $day_of_week, $start_time);
 

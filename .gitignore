@@ -1,3 +1,13 @@
 node_modules/
 .env
 *.log
+
+# بيانات دخول قاعدة البيانات الحقيقية - ما لازم تنرفع عالـ git أبدًا
+backend/clinic_project/config.php
+
+# ملفات تطوير وديباغ مؤقتة
+*.txt
+*.code-search
+
+# مجلد الرفع على الاستضافة (فيه config.php)
+deploy/

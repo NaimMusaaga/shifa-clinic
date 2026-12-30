@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import { API } from '../lib/api';
 import { Mail, Lock, ArrowLeft, ShieldCheck, ChevronRight, UserPlus } from 'lucide-react';
 
 export default function LoginPatient({ navigate, setUser }) {
@@ -15,7 +16,7 @@ export default function LoginPatient({ navigate, setUser }) {
 
     try {
       // ÖNEMLİ: URL'nin doğruluğundan emin ol (clinic_project klasörü)
-      const response = await axios.post('http://localhost/clinic_project/login.php', {
+      const response = await axios.post(`${API}/login.php`, {
         email: email,
         password: password
       });
@@ -23,7 +24,7 @@ export default function LoginPatient({ navigate, setUser }) {
       if (response.data.success) {
         // Kullanıcı rolüne göre yönlendirme yap
         if (response.data.role === "patient") {
-          const userData = { ...response.data.user, role: 'patient' };
+          const userData = { ...response.data.user, role: 'patient', token: response.data.token };
           localStorage.setItem('user', JSON.stringify(userData));
           setUser(userData);
           navigate('home'); // Veya 'patient-dashboard'
@@ -94,6 +95,12 @@ export default function LoginPatient({ navigate, setUser }) {
               {loading ? 'Giriş Yapılıyor...' : 'Giriş Yap'} <ChevronRight size={20} />
             </button>
           </form>
+
+          <div className="mt-6 text-center">
+            <button onClick={() => navigate('forgot-password?role=patient')} className="text-slate-400 font-bold hover:text-blue-600 text-xs">
+              Şifreni mi unuttun?
+            </button>
+          </div>
 
           <div className="mt-10 pt-8 border-t border-slate-100 text-center">
             <button onClick={() => navigate('register-patient')} className="text-blue-600 font-black hover:text-blue-700 uppercase text-xs tracking-widest flex items-center gap-2 mx-auto">

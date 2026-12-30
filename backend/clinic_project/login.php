@@ -12,6 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 include "db.php";
+include "auth.php";
 
 // قراءة بيانات JSON القادمة من React
 $input = json_decode(file_get_contents("php://input"), true);
@@ -31,8 +32,9 @@ $res = $stmt->get_result();
 
 if ($res->num_rows > 0) {
     $user = $res->fetch_assoc();
-    if ($password === $user['password']) {
-        echo json_encode(["success" => true, "role" => "doctor", "user" => ["id" => $user['id'], "name" => $user['name'], "email" => $user['email']]]);
+    if (verify_and_upgrade_password($conn, 'doctors', 'doctor_id', $user['id'], $password, $user['password'])) {
+        $token = issue_auth_token($conn, 'doctors', 'doctor_id', $user['id']);
+        echo json_encode(["success" => true, "role" => "doctor", "token" => $token, "user" => ["id" => $user['id'], "name" => $user['name'], "email" => $user['email']]]);
         exit();
     }
 }
@@ -45,8 +47,9 @@ $res = $stmt->get_result();
 
 if ($res->num_rows > 0) {
     $user = $res->fetch_assoc();
-    if ($password === $user['password']) {
-        echo json_encode(["success" => true, "role" => "patient", "user" => ["id" => $user['id'], "name" => $user['name'], "email" => $user['email']]]);
+    if (verify_and_upgrade_password($conn, 'patients', 'patient_id', $user['id'], $password, $user['password'])) {
+        $token = issue_auth_token($conn, 'patients', 'patient_id', $user['id']);
+        echo json_encode(["success" => true, "role" => "patient", "token" => $token, "user" => ["id" => $user['id'], "name" => $user['name'], "email" => $user['email']]]);
         exit();
     }
 }

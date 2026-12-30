@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import { API } from '../lib/api';
 import { ArrowLeft, Stethoscope, ChevronRight, Mail, Lock } from 'lucide-react';
 
 export default function LoginDoctor({ navigate, setUser }) {
@@ -13,10 +14,10 @@ export default function LoginDoctor({ navigate, setUser }) {
     setError('');
     setLoading(true);
     try {
-      const response = await axios.post('http://localhost/clinic_project/login.php', { email, password });
+      const response = await axios.post(`${API}/login.php`, { email, password });
       
       if (response.data.success && response.data.role === "doctor") {
-        const userData = { ...response.data.user, role: 'doctor' };
+        const userData = { ...response.data.user, role: 'doctor', token: response.data.token };
         localStorage.setItem('user', JSON.stringify(userData));
         setUser(userData); // سيقوم App.jsx بتوجيهك للوحة تحكم الطبيب
       } else {
@@ -51,6 +52,12 @@ export default function LoginDoctor({ navigate, setUser }) {
               {loading ? 'İşleniyor...' : 'Panel Girişi'} <ChevronRight size={20} />
             </button>
           </form>
+          <div className="mt-6 text-center">
+            <button onClick={() => navigate('forgot-password?role=doctor')} className="text-slate-500 font-bold hover:text-blue-400 text-xs">
+              Şifrenizi mi unuttunuz?
+            </button>
+          </div>
+
           <div className="mt-10 text-center">
             <button onClick={() => navigate('register-doctor')} className="text-blue-400 font-bold hover:text-white uppercase text-[10px] tracking-widest">Yeni Doktor Hesabı Oluştur</button>
           </div>

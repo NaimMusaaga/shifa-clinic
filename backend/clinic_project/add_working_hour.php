@@ -1,23 +1,25 @@
 <?php
 header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Headers: *");
-header("Access-Control-Allow-Methods: POST");
+header("Access-Control-Allow-Headers: Content-Type, Authorization");
+header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Content-Type: application/json");
 
-// اتصال قاعدة البيانات
-$conn = new mysqli("localhost", "root", "", "clinic_db");
-if ($conn->connect_error) {
-    echo json_encode(["success" => false, "message" => "DB connection failed"]);
-    exit;
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
+    exit();
 }
 
+include "db.php";
+include "auth.php";
+
+$doctor_id = require_doctor_auth($conn, $_POST['token'] ?? null);
+
 // استقبال البيانات
-$doctor_id = $_POST['doctor_id'] ?? "";
 $day = $_POST['day_of_week'] ?? "";
 $start_time = $_POST['start_time'] ?? "";
 
 // التحقق من المدخلات
-if (!$doctor_id || !$day || !$start_time) {
+if (!$day || !$start_time) {
     echo json_encode(["success" => false, "message" => "Missing fields"]);
     exit;
 }

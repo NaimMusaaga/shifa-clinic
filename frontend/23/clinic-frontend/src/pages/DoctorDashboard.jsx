@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { 
+import { API } from '../lib/api';
+import {
   Calendar, Clock, User, LogOut, Plus, Trash2, XCircle,
-  CheckCircle, AlertCircle, LayoutDashboard, CalendarDays, 
+  CheckCircle, AlertCircle, LayoutDashboard, CalendarDays,
   Home, Stethoscope, Users, History
 } from 'lucide-react';
+import { authHeader, getToken } from '../lib/authToken';
 
-const API = "http://localhost/clinic_project";
 const DAYS_TR = { Monday: "Pazartesi", Tuesday: "Salı", Wednesday: "Çarşamba", Thursday: "Perşembe", Friday: "Cuma", Saturday: "Cumartesi", Sunday: "Pazar" };
 const DAYS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
@@ -31,7 +32,7 @@ export default function DoctorDashboard({ user, navigate, onLogout }) {
 
   const loadAppointments = async () => {
     try {
-      const response = await axios.get(`${API}/get_doctor_appointments.php?doctor_id=${user.id}`);
+      const response = await axios.get(`${API}/get_doctor_appointments.php?doctor_id=${user.id}&token=${encodeURIComponent(getToken() || '')}`, { headers: authHeader() });
       if (Array.isArray(response.data)) setAppointments(response.data);
     } catch { console.error("Randevular yüklenemedi"); }
   };
@@ -39,32 +40,34 @@ export default function DoctorDashboard({ user, navigate, onLogout }) {
   const cancelAppointment = async (id) => {
     if (!window.confirm("Bu randevuyu iptal etmek istediğinize emin misiniz?")) return;
     try {
-      const r = await axios.post(`${API}/cancel_appointment.php`, { appointment_id: id });
+      const r = await axios.post(`${API}/cancel_appointment.php`, { appointment_id: id, token: getToken() }, { headers: authHeader() });
       if (r.data.success) { showMsg("Randevu iptal edildi", "success"); loadAppointments(); }
-    } catch { showMsg("İşlem başarısız", "error"); }
+      else showMsg(r.data.message || "İşlem başarısız", "error");
+    } catch (err) { showMsg(err.response?.data?.message || "İşlem başarısız", "error"); }
   };
 
   const addHour = async () => {
     const fd = new FormData();
-    fd.append("doctor_id", user.id);
     fd.append("day_of_week", newDay);
     fd.append("start_time", newTime + ":00");
+    fd.append("token", getToken() || '');
     try {
-      const r = await axios.post(`${API}/add_working_hour.php`, fd);
+      const r = await axios.post(`${API}/add_working_hour.php`, fd, { headers: authHeader() });
       if (r.data.success) { showMsg("Program güncellendi", "success"); loadHours(); }
       else showMsg(r.data.message, "error");
-    } catch { showMsg("Sunucu hatası", "error"); }
+    } catch (err) { showMsg(err.response?.data?.message || "Sunucu hatası", "error"); }
   };
 
   const deleteHour = async (day, start) => {
     const fd = new FormData();
-    fd.append("doctor_id", user.id);
     fd.append("day_of_week", day);
     fd.append("start_time", start);
+    fd.append("token", getToken() || '');
     try {
-      const r = await axios.post(`${API}/delete_working_hour.php`, fd);
+      const r = await axios.post(`${API}/delete_working_hour.php`, fd, { headers: authHeader() });
       if (r.data.success) { showMsg("Silindi", "success"); loadHours(); }
-    } catch { showMsg("Hata", "error"); }
+      else showMsg(r.data.message || "Hata", "error");
+    } catch (err) { showMsg(err.response?.data?.message || "Hata", "error"); }
   };
 
   const showMsg = (text, type) => { setMsg({ text, type }); setTimeout(() => setMsg(null), 3000); };

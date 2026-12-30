@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { 
-  User, Calendar, Clock, MapPin, ChevronRight, CheckCircle, 
+import { API } from '../lib/api';
+import {
+  User, Calendar, Clock, MapPin, ChevronRight, CheckCircle,
   AlertCircle, Activity, Stethoscope, LogOut, Home, Search
 } from 'lucide-react';
+import { authHeader, getToken } from '../lib/authToken';
 
 // تأكد أن المسار يطابق مجلد مشروعك في XAMPP
-const API = "http://localhost/clinic_project";
-
 const DAYS_TR = { 
   Sunday: "Pazar", Monday: "Pazartesi", Tuesday: "Salı", 
   Wednesday: "Çarşamba", Thursday: "Perşembe", Friday: "Cuma", Saturday: "Cumartesi" 
@@ -52,10 +52,10 @@ export default function PatientDashboard({ user, navigate, onLogout }) {
     setLoading(true);
     try {
       const response = await axios.post(`${API}/book_appointment_fixed.php`, {
-        patient_id: user.id,
         doctor_id: selectedDoctor.doctor_id,
-        appointment_slot: selectedSlot
-      });
+        appointment_slot: selectedSlot,
+        token: getToken()
+      }, { headers: authHeader() });
 
       if (response.data.success) {
         showMsg("Randevunuz başarıyla oluşturuldu!", "success");
@@ -65,7 +65,7 @@ export default function PatientDashboard({ user, navigate, onLogout }) {
         showMsg(response.data.message || "Bir hata oluştu", "error");
       }
     } catch (err) {
-      showMsg("Bağlantı hatası!", "error");
+      showMsg(err.response?.data?.message || "Bağlantı hatası!", "error");
     } finally {
       setLoading(false);
     }
